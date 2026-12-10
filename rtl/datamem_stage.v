@@ -2,11 +2,11 @@ module memory_cycle(
     clk, rst, RegWriteM, MemWriteM, ResultSrcM, RD_M, PCPlus4M, WriteDataM, 
     ALU_ResultM, RegWriteW, ResultSrcW, RD_W, PCPlus4W, ALU_ResultW, ReadDataW,
     
-    // --- NEW INPUTS/OUTPUTS FOR INTERRUPTS ---
+    // NEW INPUTS/OUTPUTS FOR INTERRUPTS 
     is_mretM,      // From EX Stage
-    CSR_WEM,       // From EX Stage (Used if you implement CSR software writes)
+    CSR_WEM,       // From EX Stage 
     PCM,           // From EX Stage: The PC of the current instruction
-    ext_intr,      // External interrupt pin (e.g., from a button or device)
+    ext_intr,      // External interrupt pin 
     timer_intr,    // Timer interrupt pin
     
     trap_taken,    // To Fetch and Hazard Units: Tells them to flush & jump
@@ -18,7 +18,7 @@ module memory_cycle(
     
     // Declaration of I/Os
     input clk, rst, RegWriteM, MemWriteM;
-    input [1:0] ResultSrcM; // CHANGED: Expanded to 2 bits
+    input [1:0] ResultSrcM; 
     input [4:0] RD_M; 
     input [31:0] PCPlus4M, WriteDataM, ALU_ResultM;
     input [11:0] csr_addr_M;
@@ -29,7 +29,7 @@ module memory_cycle(
     input ext_intr, timer_intr;
 
     output RegWriteW;
-    output [1:0] ResultSrcW; // CHANGED: Expanded to 2 bits
+    output [1:0] ResultSrcW; 
     output [4:0] RD_W;
     output [31:0] PCPlus4W, ALU_ResultW, ReadDataW;
     
@@ -45,10 +45,10 @@ module memory_cycle(
 
     // Declaration of Interim Registers (MEM/WB Pipeline Register)
     reg RegWriteM_r;
-    reg [1:0] ResultSrcM_r; // CHANGED: Expanded to 2 bits
+    reg [1:0] ResultSrcM_r; 
     reg [4:0] RD_M_r;
     reg [31:0] PCPlus4M_r, ALU_ResultM_r, ReadDataM_r;
-    reg [31:0] CSRReadDataM_r; // NEW: Pipeline register for CSR data
+    reg [31:0] CSRReadDataM_r; 
 
     // Data Memory Instantiation
     Data_mem dmem (
@@ -59,7 +59,7 @@ module memory_cycle(
         .RD(ReadDataM)
     );
 
-    // CSR Unit Instantiation (NEW)
+    // CSR Unit Instantiation 
     csr csr_inst (
         .clk(clk),
         .rst(rst),
@@ -67,7 +67,7 @@ module memory_cycle(
         .timer_intr(timer_intr),
         .commit_trap(trap_taken_internal), 
         .trap_pc(PCM),              // Save the PC of the instruction being interrupted
-        .trap_cause(32'h8000000B),  // Example: Machine External Interrupt code
+        .trap_cause(32'h8000000B),  
         .is_mret(is_mretM),
         .csr_we(CSR_WEM),
         .csr_addr(csr_addr_M),
@@ -78,21 +78,19 @@ module memory_cycle(
     );
     
     assign trap_taken = trap_taken_internal;
-    
-    // If you expand your CSR unit to support software reads (csrrw), 
-    // hook its output to CSRReadDataM. For now, we tie it to 0.
+  
     assign CSRReadDataM = 32'h00000000; 
 
     // Memory Stage Register Logic (MEM/WB Pipeline Register)
     always @(posedge clk or posedge rst) begin
         if (rst == 1'b1) begin
             RegWriteM_r <= 1'b0; 
-            ResultSrcM_r <= 2'b00; // Updated to 2 bits
+            ResultSrcM_r <= 2'b00; 
             RD_M_r <= 5'h00;
             PCPlus4M_r <= 32'h00000000; 
             ALU_ResultM_r <= 32'h00000000; 
             ReadDataM_r <= 32'h00000000;
-            CSRReadDataM_r <= 32'h00000000; // NEW
+            CSRReadDataM_r <= 32'h00000000; 
         end
         else begin
             RegWriteM_r <= RegWriteM; 
@@ -101,7 +99,7 @@ module memory_cycle(
             PCPlus4M_r <= PCPlus4M; 
             ALU_ResultM_r <= ALU_ResultM; 
             ReadDataM_r <= ReadDataM;
-            CSRReadDataM_r <= CSRReadDataM; // NEW
+            CSRReadDataM_r <= CSRReadDataM; 
         end
     end 
 
@@ -113,6 +111,6 @@ module memory_cycle(
     assign ALU_ResultW = ALU_ResultM_r;
     assign ReadDataW = ReadDataM_r;
     
-    assign CSRReadDataW = CSRReadDataM_r; // NEW
+    assign CSRReadDataW = CSRReadDataM_r; 
 
 endmodule

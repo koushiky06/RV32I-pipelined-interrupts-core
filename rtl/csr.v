@@ -9,19 +9,19 @@ module csr (
     // --- Interface with Processor Datapath (Memory Stage) ---
     input commit_trap,      // High when the CPU acknowledges and takes the trap
     input is_mret,          // High when the CPU is returning from a trap
-    input [31:0] trap_pc,   // PC of the instruction being interrupted (from PCM)
-    input [31:0] trap_cause,// Hardware-supplied trap cause (e.g., Timer vs External)
+    input [31:0] trap_pc,   // PC of the instruction being interrupted 
+    input [31:0] trap_cause,// Hardware-supplied trap cause 
     
     // --- Software Read/Write Interface ---
     input csr_we,           // High if the current instruction is writing to a CSR
-    input [11:0] csr_addr,  // 12-bit CSR address (from Instr[31:20])
-    input [31:0] csr_wdata, // Data to write (usually from ALU_ResultM)
+    input [11:0] csr_addr,  // 12-bit CSR address 
+    input [31:0] csr_wdata, // Data to write 
     
     // --- Outputs ---
-    output [31:0] csr_rdata,// Data read from CSR (goes to Writeback Mux)
+    output [31:0] csr_rdata,// Data read from CSR 
     output trap_taken,      // High when an interrupt is pending and enabled
-    output reg [31:0] mtvec,// Trap handler address (goes to Fetch PC Mux)
-    output reg [31:0] mepc  // Return address (goes to Fetch PC Mux)
+    output reg [31:0] mtvec,// Trap handler address 
+    output reg [31:0] mepc  // Return address 
 );
 
     // --- Standard RISC-V CSR Addresses ---
@@ -87,8 +87,6 @@ module csr (
                     MTVEC:   mtvec   <= csr_wdata;
                     MEPC:    mepc    <= csr_wdata;
                     MCAUSE:  mcause  <= csr_wdata;
-                    // Note: MIP is usually read-only for software in simple cores, 
-                    // as it represents physical hardware pins.
                 endcase
             end
         end
